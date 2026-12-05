@@ -1,18 +1,8 @@
-from math import ceil
-
-
 PATH = "Day 4/input.txt"
 
 UNKNOWN = '?'
 
-
-input = open(PATH, 'r')
-
-barcodes = input.readlines()
-totalCost = 0
-
-for barcode in barcodes:
-    barcode = barcode.replace('\n','')
+def findpattern (barcode):
     unknown = barcode.count(UNKNOWN)
     length = len(barcode)
     defined = length - unknown
@@ -23,8 +13,7 @@ for barcode in barcodes:
     uniqueChars = len(characters)
     
     if (defined == 0 or uniqueChars == 1 ):
-        totalCost += 1
-        continue
+        return 1
     done = False
     for charsInPattern in range(uniqueChars,length):   # Iterate through different pattern lengths
         possiblyValid = True
@@ -39,13 +28,27 @@ for barcode in barcodes:
         
         if (possiblyValid):
             print(charsInPattern)
-            totalCost += charsInPattern
-            done = True
-            break
+            return charsInPattern
     if (not done):
-        totalCost += length
         print("Required full length pattern for " + barcode)
+        return length
         
     print(barcode)
     
+input = open(PATH, 'r')
+
+barcodes = input.readlines()
+totalCost = 0
+
+for barcode in barcodes:
+    barcode = barcode.replace('\n','')
+    totalCost += findpattern(barcode)
+    
+    
 print("Total cost is " + str(totalCost))
+
+oneBarcode = "".join(barcodes)
+oneBarcode = oneBarcode.replace('\n','')
+
+oneBarcodeCost = findpattern(oneBarcode)
+print("Cost for a single barcode is " + str(oneBarcodeCost))

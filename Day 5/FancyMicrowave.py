@@ -28,21 +28,49 @@ def readInput():
             case _:
                 print(f"Case {buttonElements} not matched")
     
-def pressButtons(display, numPressed):
+def press3ButtonsTotal(display, numPressed):
     for button in buttons:
         newDisplay = button.press(display)
         # If new display value, or more efficient way to reach that display
         if (newDisplay not in valuesSeen.keys()) or (numPressed+1 < valuesSeen[newDisplay]): 
             valuesSeen[newDisplay] = numPressed+1
             if (numPressed+1 < MAX_BUTTONS):
-                pressButtons(newDisplay, numPressed+1)
+                press3ButtonsTotal(newDisplay, numPressed+1)
+                
+def pressManyButtons(display):  # Recursion Depth hit, try stateless loop instead
+    for button in buttons:
+        newDisplay = button.press(display)
+        if newDisplay not in valuesSeenAnyNumPress:
+            valuesSeenAnyNumPress.add(newDisplay)
+            pressManyButtons(newDisplay)
                 
 buttons: list[Button] = list()  
 valuesSeen = {} # Key of displays seen, value of presses to get there                           
 valuesSeen[0] = 0
 
 readInput()
-pressButtons(0,0)
+press3ButtonsTotal(0,0)
 
-sumOfDispalys = sum(valuesSeen)   
-print(f"The sum is {sumOfDispalys}")
+sumOfDisplays = sum(valuesSeen.keys())   
+print(f"The sum is {sumOfDisplays}")
+
+# Clear memory
+valuesSeen = 0
+
+valuesSeenAnyNumPress = set()
+valuesSeenAnyNumPress.add(0)
+displaysToPushFrom = [0]
+#buttons = sorted(buttons, key=lambda x: x.priority)
+
+#pressManyButtons(0)
+while (len(displaysToPushFrom) > 0):
+    display = displaysToPushFrom.pop(0)
+    for button in buttons:
+        newDisplay = button.press(display)
+        if (newDisplay != display) and (newDisplay not in valuesSeenAnyNumPress):
+            valuesSeenAnyNumPress.add(newDisplay)
+            displaysToPushFrom.append(newDisplay)
+        
+
+sumOfDisplaysAnyNum = sum(valuesSeenAnyNumPress)   
+print(f"The sum of all possible is {sumOfDisplaysAnyNum}")
